@@ -53,7 +53,14 @@ def main():
     # Outputs must be readable by every user (the grader collects them
     # as a different user): files 0644, directories 0755.
     os.chmod(path, 0o644)
-    os.chmod(out_dir, 0o755)
+    try:
+        os.chmod(out_dir, 0o755)
+    except OSError:
+        # Best effort only: the grader collects outputs as another user
+        # and /output is not ours to chmod, so a directory we do not own
+        # must never fail the run. The file itself is ours, so its chmod
+        # above already guarantees the collector can read it.
+        pass
     print("wrote %s (%d characters)" % (path, len(ENTRY)))
 
 
